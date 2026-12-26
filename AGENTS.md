@@ -135,6 +135,7 @@ Before public release work, run:
 
 - Docker validation against Home Assistant `2025.12.5`.
 - Docker validation against current Home Assistant `stable`.
+- `Python / HA` CI jobs for every version listed by `python tools/supported_ha_versions.py`.
 - Brand image validation.
 - Publish-surface audit for ignored runtime state, secrets, caches, and stale versions.
 
