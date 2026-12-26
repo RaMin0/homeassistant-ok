@@ -87,6 +87,7 @@ jobs:
   python:
     name: Python / HA ${{ matrix.ha-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -266,6 +267,7 @@ jobs:
   api-client:
     name: Bundled API client / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
