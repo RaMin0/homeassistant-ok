@@ -6,7 +6,7 @@ Use this page before opening an issue. Do not paste passwords, tokens, `.storage
 ## Setup Fails
 
 - Confirm the same email and password work in the OK mobile app.
-- Confirm Home Assistant is running the supported minimum version from `hacs.json`.
+- Confirm Home Assistant is running a supported version, as listed in the README requirements.
 - Check **Settings > System > Logs** for OK integration errors.
 - If reauthentication starts, complete it from **Settings > Repairs** or the integration entry.
 

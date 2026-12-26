@@ -53,7 +53,9 @@ Eksempler til ApexCharts, kompakt charger-kort og blueprint findes i
 
 ## ✅ Understøttet Setup
 
-- Home Assistant `2025.12.5+`. CI tester også mod Home Assistants aktuelle `stable` container image.
+- Home Assistant `2025.12.5` eller nyere. De understøttede versioner er den nyeste patch af de seks
+  seneste minor-udgivelser, inklusive den aktuelle stable, samt `2025.12.5`. Versioner derimellem
+  kan installeres, men bliver ikke testet.
 - OK konto-login der virker i OK appen.
 - En OK hjemmelader som returneres af OK appens APIer.
 - Danske elpriser fra OK for den konfigurerede charger.

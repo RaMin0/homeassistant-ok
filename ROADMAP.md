@@ -57,7 +57,8 @@ Planned work:
 - Keep README install, setup, options, actions, troubleshooting, and removal docs current.
 - Add release notes discipline in `CHANGELOG.md`.
 - Validate HACS metadata and brand assets before public releases.
-- Keep Docker validation for the target Home Assistant version and latest supported version.
+- Keep Docker validation for every supported Home Assistant version: the minimum in `hacs.json` and
+  the latest patch of the six most recent minor releases.
 - Avoid live API calls in CI by default.
 
 ### 2. Extract The OK Client
