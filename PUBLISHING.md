@@ -32,8 +32,8 @@ This checklist is for maintainers preparing the OK integration for public GitHub
   - `HACS`
   - `Hassfest`
   - `Workflow Permissions`
-  - `Python / HA 2025.12.5`
-  - `Python / HA stable`
+  - `HA Compatibility`, which passes only when every `Python / HA` job does. Those job names change
+    with each Home Assistant release, so don't require them directly.
   - `Type Check / HA 2025.12.5`
   - `Python Quality / Python 3.13`
   - `Python Quality / Python 3.14`

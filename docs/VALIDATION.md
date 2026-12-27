@@ -192,6 +192,19 @@ PY
   "$HA_VENV/bin/python" -c "from custom_components.ok.api._firestore import _close_owned_firestore_client, _create_default_firestore_client; client = _create_default_firestore_client(project_id=\"ok-ci-smoke\", credentials=None); _close_owned_firestore_client(client)"'
 ```
 
+## Supported Home Assistant Versions
+
+CI runs the tests against every supported version: the minimum in `hacs.json` and the latest patch of
+the six most recent minor releases. The list is worked out on each run, so a new Home Assistant
+release needs no commit. Print it with:
+
+```bash
+python tools/supported_ha_versions.py
+```
+
+To check one of them locally, run the stable gate above with that tag in place of `stable`. Raising
+the minimum version is a deliberate change, starting in `hacs.json`.
+
 ## Focused Tests
 
 Use focused tests while iterating, then run the full gate when the change is ready.

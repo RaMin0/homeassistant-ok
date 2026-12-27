@@ -54,7 +54,9 @@ Usage examples for ApexCharts, compact charger controls, and the schedule bluepr
 
 ## ✅ Supported Setup
 
-- Home Assistant `2025.12.5+`. CI also tests the current Home Assistant `stable` container image.
+- Home Assistant `2025.12.5` or newer. Supported versions are the latest patch of the six most
+  recent minor releases, including the current stable, plus `2025.12.5`. Versions in between can
+  be installed, but aren't tested.
 - OK account credentials that work in the OK app.
 - An OK home charger returned by the OK app APIs.
 - Danish electricity prices returned by OK for the configured charger.

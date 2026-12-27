@@ -84,18 +84,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: home-assistant/actions/hassfest@ab22029681aa532bfe7de5774a9972d67bfbd2c0 # master
 
+  ha-versions:
+    name: Supported HA Versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      versions: ${{ steps.versions.outputs.versions }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: List supported Home Assistant versions
+        id: versions
+        run: |
+          versions="$(python3 tools/supported_ha_versions.py)"
+          echo "$versions"
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+
   python:
     name: Python / HA ${{ matrix.ha-version }}
+    needs: ha-versions
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - ha-version: "2025.12.5"
-            ha-image: ghcr.io/home-assistant/home-assistant:2025.12.5
-          - ha-version: stable
-            ha-image: ghcr.io/home-assistant/home-assistant:stable
-    container: ${{ matrix.ha-image }}
+        ha-version: ${{ fromJSON(needs.ha-versions.outputs.versions) }}
+    container: ghcr.io/home-assistant/home-assistant:${{ matrix.ha-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Ensure cache archive tools
@@ -152,6 +165,22 @@ jobs:
       - run: $HA_VENV/bin/python -m pip install -e ".[firebase]" -r requirements-manifest.txt "pytest>=8.4,<10" "pytest-asyncio>=1.1,<2" "pytest-cov>=6.2,<8"
       - run: $HA_VENV/bin/python -m pytest --cov=custom_components.ok --cov-report=term-missing
       - run: $HA_VENV/bin/python -c "from custom_components.ok.api._firestore import _close_owned_firestore_client, _create_default_firestore_client; client = _create_default_firestore_client(project_id='ok-ci-smoke', credentials=None); _close_owned_firestore_client(client)"
+
+  ha-compatibility:
+    # The version list changes over time, so branch protection requires this fixed name instead of
+    # the individual Python / HA jobs.
+    name: HA Compatibility
+    if: ${{ always() }}
+    needs: python
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every supported Home Assistant version to pass
+        env:
+          PYTHON_RESULT: ${{ needs.python.result }}
+        run: |
+          echo "Python / HA jobs: $PYTHON_RESULT"
+          test "$PYTHON_RESULT" = "success"
 
   type-check:
     name: Type Check / HA 2025.12.5
@@ -266,6 +295,7 @@ jobs:
   api-client:
     name: Bundled API client / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

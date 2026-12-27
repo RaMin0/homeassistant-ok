@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import re
 from collections.abc import Mapping
 from pathlib import Path
@@ -252,19 +253,23 @@ async def _test_home_assistant_triggered_migration_removes_legacy_login_token(
 ) -> None:
     import custom_components.ok.config_flow  # noqa: F401
     from custom_components.ok.config_flow import OkConfigFlow
-
-    import custom_components.ok as ok
-
-    class Integration:
-        async def async_get_component(self) -> object:
-            return ok
-
-    async def async_get_integration(hass: HomeAssistant, domain: str) -> Integration:
-        assert domain == "ok"
-        return Integration()
+    from homeassistant import loader
+    from homeassistant.helpers import frame
 
     hass = HomeAssistant(str(tmp_path))
+    # Newer Home Assistant resolves the integration while checking the migration result, so
+    # register the real one. The frame helper is process-wide, so scope it to this test.
+    monkeypatch.setattr(frame._hass, "hass", hass)
+    loader.async_setup(hass)
+    component_path = Path(ok_integration.__file__).parent
+    hass.data[loader.DATA_INTEGRATIONS][DOMAIN] = loader.Integration(
+        hass,
+        "custom_components.ok",
+        component_path,
+        json.loads((component_path / "manifest.json").read_text()),
+    )
     hass.config_entries = ConfigEntries(hass, {})
+    await hass.config_entries.async_initialize()
     entry = config_entries.ConfigEntry(
         version=1,
         minor_version=1,
@@ -282,7 +287,6 @@ async def _test_home_assistant_triggered_migration_removes_legacy_login_token(
         subentries_data=(),
     )
     hass.config_entries._entries[entry.entry_id] = entry
-    monkeypatch.setattr("homeassistant.loader.async_get_integration", async_get_integration)
 
     try:
         assert await entry.async_migrate(hass) is True
@@ -553,6 +557,7 @@ async def _test_renamed_last_session_entity_unique_id_is_migrated(tmp_path: Path
 
     hass = HomeAssistant(str(tmp_path))
     hass.config_entries = ConfigEntries(hass, {})
+    await hass.config_entries.async_initialize()
     entry = config_entries.ConfigEntry(
         version=1,
         minor_version=1,
@@ -596,6 +601,7 @@ async def _test_renamed_last_session_entity_duplicate_removes_old_entry(tmp_path
 
     hass = HomeAssistant(str(tmp_path))
     hass.config_entries = ConfigEntries(hass, {})
+    await hass.config_entries.async_initialize()
     entry = config_entries.ConfigEntry(
         version=1,
         minor_version=1,
@@ -647,6 +653,7 @@ async def _test_removed_and_disabled_entity_cleanup_is_scoped_to_ok_entities(
 
     hass = HomeAssistant(str(tmp_path))
     hass.config_entries = ConfigEntries(hass, {})
+    await hass.config_entries.async_initialize()
     entry = config_entries.ConfigEntry(
         version=1,
         minor_version=1,
